@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}채팅 목록{% endblock %}
+
+{% block content %}
+
+<h2>📨 채팅 목록</h2>
+
+<div style="margin-top:20px;">
+
+    {% for item in room_list %}
+
+        {% if item.other_user and item.other_user.id %}
+            <a href="/chat/{{ item.other_user.id }}"
+               style="display:flex; padding:15px; 
+                      border-bottom:1px solid #ccc; text-decoration:none; color:black;">
+        {% else %}
+            <a href="javascript:void(0);" onclick="alert('상대방이 존재하지 않습니다');"
+               style="display:flex; padding:15px; border-bottom:1px solid #ccc; text-decoration:none; color:black;">
+        {% endif %}
+
+            {% if item.other_user.profile_image %}
+                <img src="/static/uploads/profile/{{ item.other_user.profile_image }}"
+                     style="width:50px;height:50px;border-radius:50%;margin-right:15px;">
+            {% else %}
+                <div style="width:50px;height:50px;background:#ccc;border-radius:50%;
+                            display:flex;align-items:center;justify-content:center;margin-right:15px;">
+                    👤
+                </div>
+            {% endif %}
+
+            <div style="flex:1;">
+                <div style="font-weight:700; font-size:16px;">
+                    {{ item.other_user.username }}
+                    {% if item.unread > 0 %}
+                        <span style="color:red;">({{ item.unread }}개)</span>
+                    {% endif %}
+                </div>
+
+                <div style="color:#555; font-size:14px;">
+                    {{ item.last_msg.content if item.last_msg else "[파일]" }}
+                </div>
+
+                <div style="font-size:12px; color:#888;">
+                    {{ item.last_msg.created_at.strftime("%Y-%m-%d %H:%M") }}
+                </div>
+            </div>
+        </a>
+
+    {% endfor %}
+
+</div>
+{% endblock %}

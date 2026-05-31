@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}프로필 검색{% endblock %}
+
+{% block content %}
+
+<div style="display: flex; justify-content: center; margin: 30px 0 40px 0;">
+    <form method="get" action="/profile_search" style="display: flex; gap: 15px; align-items: center; width: 600px;">
+        
+        <div style="flex: 1; display: flex; align-items: center; 
+                    background-color: white; 
+                    border: 2px solid #4c6ef5; 
+                    border-radius: 30px; 
+                    padding: 8px 20px; 
+                    box-shadow: 0 0 6px rgba(76,110,245,0.2);
+                    transition: 0.2s;">
+            
+            <span style="font-size: 1.2rem; color: #4c6ef5; margin-right: 10px;">🔍</span>
+            
+            <input type="text"
+                   name="username"
+                   placeholder="사용자 별명 또는 아이디 검색"
+                   value="{{ search_username or '' }}"
+                   required
+                   style="flex: 1; 
+                          padding: 0; 
+                          font-size: 1rem;
+                          /* 강제 초기화 */
+                          border: none !important; 
+                          outline: none !important; 
+                          background: none !important; 
+                          box-shadow: none !important;
+                          appearance: none !important;
+                          -webkit-appearance: none !important;
+                          -moz-appearance: none !important;">
+        </div>
+        
+        <button type="submit" 
+                style="background: #4c6ef5; 
+                       color: white; 
+                       border: none; 
+                       padding: 12px 25px; 
+                       border-radius: 30px; 
+                       cursor: pointer; 
+                       font-weight: 600; 
+                       font-size: 1rem;
+                       box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                       min-width: 90px;">
+            검색
+        </button>
+    </form>
+</div>
+
+<div style="display: flex; gap: 25px;">
+
+    <div style="flex: 1;">
+
+        {% if target_user %}
+
+            <h3 class="section-title">🔥 좋아요 많은 게시글</h3>
+
+            {% if top_liked_posts %}
+                {% for post in top_liked_posts %}
+                    <div class="post-card"
+                         style="background:white; border-radius:14px; padding:20px;
+                                 margin-bottom:20px; box-shadow:0 2px 10px rgba(0,0,0,0.07);">
+
+                        <a href="/posts/{{ post.id }}" style="text-decoration:none; color:#222;">
+                            <h3 style="font-size:20px; margin-bottom:8px; font-weight:600;">
+                                {{ post.title }}
+                                <span style="color:#ff4e6a;">❤️ {{ post.like_count }}</span>
+                            </h3>
+                        </a>
+
+                        <div style="display:flex; justify-content:space-between; margin-top:10px; color:#666; font-size:14px;">
+                            <span>작성자: {{ target_user.username }}</span>
+                            <span>{{ post.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>좋아요 많은 게시물이 없습니다.</p>
+            {% endif %}
+
+            <hr style="margin:30px 0;">
+
+            <h3 class="section-title">🆕 최신 게시글</h3>
+
+            {% if latest_posts %}
+                {% for post in latest_posts %}
+                    <div class="post-card"
+                         style="background:white; border-radius:14px; padding:20px;
+                                 margin-bottom:20px; box-shadow:0 2px 10px rgba(0,0,0,0.07);">
+
+                        <a href="/posts/{{ post.id }}" style="text-decoration:none; color:#222;">
+                            <h3 style="font-size:20px; margin-bottom:8px; font-weight:600;">
+                                {{ post.title }}
+                            </h3>
+                        </a>
+
+                        <div style="display:flex; justify-content:space-between; margin-top:10px; color:#666; font-size:14px;">
+                            <span>작성자: {{ target_user.username }}</span>
+                            <span>{{ post.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>작성한 게시글이 없습니다.</p>
+            {% endif %}
+
+        {% else %}
+            {% if search_username %}
+                <p>"{{ search_username }}" 에 해당하는 사용자를 찾을 수 없습니다.</p>
+            {% else %}
+                <p>위 검색창에 사용자 아이디 또는 별명을 입력해주세요.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    {% if target_user %}
+    <div style="width: 280px;">
+
+        <div class="card"
+             style="padding: 20px; text-align:center; border-radius:16px;
+                     background:white; box-shadow:0 4px 10px rgba(0,0,0,0.07);">
+
+            {% if target_user.profile_image %}
+                <img src="/static/uploads/profile/{{ target_user.profile_image }}"
+                     alt="프로필 이미지"
+                     style="width:95px; height:95px; border-radius:50%; object-fit:cover; margin-bottom:10px;">
+            {% else %}
+                <div style="width:95px; height:95px; border-radius:50%; background:#ccc; display:flex;
+                             justify-content:center; align-items:center; margin:auto; margin-bottom:10px;">
+                    <span style="font-size:32px; color:white;">👤</span>
+                </div>
+            {% endif %}
+
+            <h3 style="margin: 5px 0; font-weight:600;">{{ target_user.username }}</h3>
+
+            {% if target_user.name %}
+                <p style="color:#555; margin:0;">{{ target_user.name }}</p>
+            {% endif %}
+
+            <div style="margin-top:15px; display:flex; justify-content:center; gap:20px;">
+                <div>
+                    <strong style="font-size:18px;">{{ follower_count }}</strong><br>
+                    <span style="font-size:13px; color:#666;">팔로워</span>
+                </div>
+                <div>
+                    <strong style="font-size:18px;">{{ following_count }}</strong><br>
+                    <span style="font-size:13px; color:#666;">팔로잉</span>
+                </div>
+            </div>
+
+            {% if current_user and current_user.id != target_user.id %}
+            <form method="post" action="/follow/{{ target_user.id }}">
+                <input type="hidden" name="search" value="{{ search_username }}">
+                <button class="btn btn-primary full" style="margin-top:15px;">
+                    {% if is_following %}
+                        언팔로우 
+                    {% else %}
+                        팔로잉
+                    {% endif %}
+                </button>
+            </form>
+                {% if current_user.id != target_user.id %}
+    <a href="/chat/{{ target_user.id }}" class="chat-btn">
+        💬 채팅하기
+    </a>
+            {% endif %}
+            {% endif %}
+        </div>
+
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

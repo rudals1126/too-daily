@@ -1,0 +1,85 @@
+폴더 PATH의 목록입니다.
+볼륨 일련 번호는 CAFA-CDF6입니다.
+C:.
+│  data_log.xlsx
+│  main.py
+│  myapi.db
+│  python
+│  structure.txt
+│  
+├─app
+│  ├─api
+│  │  │  comments.py
+│  │  │  posts.py
+│  │  │  users.py
+│  │  │  
+│  │  └─__pycache__
+│  │          comments.cpython-310.pyc
+│  │          posts.cpython-310.pyc
+│  │          users.cpython-310.pyc
+│  │          
+│  ├─core
+│  │  │  utils.py
+│  │  │  
+│  │  └─__pycache__
+│  │          utils.cpython-310.pyc
+│  │          
+│  ├─database
+│  │  │  database.py
+│  │  │  models.py
+│  │  │  schemas.py
+│  │  │  
+│  │  └─__pycache__
+│  │          database.cpython-310.pyc
+│  │          models.cpython-310.pyc
+│  │          schemas.cpython-310.pyc
+│  │          
+│  ├─data_log
+│  ├─scripts
+│  │  │  check_tables.py
+│  │  │  check_users.py
+│  │  │  create_db.py
+│  │  │  create_tables.py
+│  │  │  loge_excel.py
+│  │  │  __init__.py
+│  │  │  
+│  │  └─__pycache__
+│  │          loge_excel.cpython-310.pyc
+│  │          __init__.cpython-310.pyc
+│  │          
+│  └─utils
+│          auth.py
+│          
+├─static
+│      style.css
+│      
+├─templates
+│      base.html
+│      change_password.html
+│      error_404.html
+│      find_password.html
+│      home.html
+│      index.html
+│      login.html
+│      mypage.html
+│      posts.html
+│      post_create.html
+│      post_detail.html
+│      post_edit.html
+│      signup.html
+│      user_delete.html
+│      
+└─__pycache__
+        comments.cpython-310.pyc
+        database.cpython-310.pyc
+        database.cpython-312.pyc
+        loge_excel.cpython-310.pyc
+        main.cpython-310.pyc
+        main.cpython-312.pyc
+        models.cpython-310.pyc
+        models.cpython-312.pyc
+        posts.cpython-310.pyc
+        schemas.cpython-310.pyc
+        users.cpython-310.pyc
+        utils.cpython-310.pyc
+        

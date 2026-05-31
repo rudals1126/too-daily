@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}회원 탈퇴{% endblock %}
+
+{% block content %}
+
+<div class="form-card" style="max-width: 480px; margin-top: 40px;">
+
+    <!-- 경고 아이콘 + 제목 -->
+    <div style="text-align:center; margin-bottom: 20px;">
+        <div style="
+            font-size: 48px;
+            color: #E03131;
+            margin-bottom: 10px;
+        ">⚠️</div>
+
+        <h2 class="form-title" style="color:#E03131;">
+            회원 탈퇴
+        </h2>
+    </div>
+
+    <!-- 경고 설명 박스 -->
+    <div style="
+        background: #FFF5F5;
+        border: 1px solid #FFCCCC;
+        padding: 16px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        color: #C92A2A;
+        line-height: 1.5;
+    ">
+        <p style="margin-bottom: 6px;">
+            <strong>주의!</strong>
+        </p>
+
+        <p>회원 탈퇴 시 작성하신 게시물 및 계정 정보가 영구적으로 삭제될 수 있습니다.</p>
+        <p>정말로 탈퇴하시겠습니까?</p>
+    </div>
+
+    <!-- 에러 메시지 -->
+    {% if error %}
+    <div style="
+        background:#FFE3E3;
+        border:1px solid #FFB3B3;
+        padding:12px;
+        border-radius:8px;
+        color:#C92A2A;
+        margin-bottom:15px;
+        ">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- 성공 메시지 -->
+    {% if success %}
+    <div style="
+        background:#E6FCF5;
+        border:1px solid #A6F4DC;
+        padding:12px;
+        border-radius:8px;
+        color:#0C8572;
+        margin-bottom:15px;
+        ">
+        {{ success }}
+    </div>
+    {% endif %}
+
+    <!-- 계정 삭제 폼 -->
+    <form action="/delete-account" method="POST" class="form">
+
+        <label for="password">비밀번호 확인</label>
+        <input type="password" name="password" required
+               placeholder="비밀번호를 다시 입력해주세요">
+
+        <button class="btn full" style="
+            background:#E03131;
+            color:white;
+            margin-top: 15px;
+        ">탈퇴하기</button>
+
+        <div style="text-align:center; margin-top: 15px;">
+            <a href="/mypage" class="btn" style="
+                background: #E9ECEF;
+                color:#495057;
+                padding: 10px 16px;
+                display:inline-block;
+                border-radius:10px;
+            ">취소하고 돌아가기</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

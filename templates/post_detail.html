@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block title %}게시글 보기{% endblock %}
+
+{% block content %}
+
+<div class="post-container">
+
+    <!-- 🔵 게시물 제목 -->
+    <h1 class="post-title">{{ post.title }}</h1>
+
+    <!-- 👤 작성자 정보 -->
+    <div class="post-meta-box">
+        <div class="meta-left">
+            <span class="meta-author">✦ 작성자 : {{ post.owner.name }}</span>
+            <span class="meta-date">{{ post.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+        </div>
+    </div>
+
+    <!-- 📸 이미지/영상 -->
+    {% if medias %}
+    <div class="media-box">
+        {% for m in medias %}
+            {% if m.media_type == 'image' %}
+                <img src="/{{ m.file_path }}" class="post-image">
+            {% else %}
+                <video class="post-video" controls>
+                    <source src="/{{ m.file_path }}">
+                </video>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ❤️ 좋아요 -->
+    {% if current_user %}
+    <div class="like-box">
+        <form action="/api/posts/{{ post.id }}/like" method="post">
+            {% if liked %}
+            <button class="like-btn liked">❤️ 좋아요 취소</button>
+            {% else %}
+            <button class="like-btn">🤍 좋아요</button>
+            {% endif %}
+        </form>
+
+        <div class="like-count">👍 좋아요: {{ like_count }}개</div>
+    </div>
+    {% endif %}
+
+    <!-- 🌿 본문 -->
+    <div class="post-content-box">
+        <p>{{ post.content | safe }}</p>
+    </div>
+
+    <!-- 🔧 수정/삭제/목록 -->
+    <div class="post-btn-group">
+        <a href="/posts" class="btn btn-secondary">← 목록으로</a>
+
+        {% if current_user and current_user.id == post.owner_id %}
+        <a href="/posts/{{ post.id }}/edit" class="btn btn-primary">수정</a>
+        <form action="/posts/{{ post.id }}/delete" method="post" style="display:inline;">
+            <button class="btn btn-danger">삭제</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <hr class="divider">
+
+    <!-- 💬 댓글 목록 -->
+    <h2 class="comment-title">댓글</h2>
+
+    {% for c in comments %}
+    <div class="comment-box">
+
+        <!-- 헤더: 프로필 + 이름 + 날짜 + 수정/삭제 -->
+        <div class="comment-header">
+            <div class="left">
+
+                <!-- 🔥 댓글 단 사람 프로필 이미지 추가 -->
+                <img class="comment-profile"
+                    src="{% if c.user.profile_image %}
+                            /static/uploads/profile/{{ c.user.profile_image }}
+                         {% else %}
+                            /static/default_profile.png
+                         {% endif %}">
+
+                <span class="comment-user">{{ c.user.name }}</span>
+            </div>
+
+            <div class="right">
+                <span class="comment-date">{{ c.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+
+                {% if current_user and current_user.id == c.user_id %}
+                <span class="comment-actions-top">
+                    <a href="/comments/{{ c.id }}/edit">수정</a>
+                    <form action="/comments/{{ c.id }}/delete" method="post" style="display:inline;">
+                        <button class="text-delete-btn">삭제</button>
+                    </form>
+                </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 말풍선 -->
+        <div class="comment-body">
+            {{ c.content }}
+        </div>
+
+    </div>
+    {% endfor %}
+
+    <!-- ✨ 댓글 입력창 -->
+    {% if current_user %}
+    <form action="/comments/create" method="post" class="comment-form-modern">
+        <input type="hidden" name="post_id" value="{{ post.id }}">
+
+        <!-- 🔥 본인 프로필 이미지 표시 + default fallback -->
+        <img class="comment-profile"
+            src="{% if current_user.profile_image %}
+                    /static/uploads/profile/{{ current_user.profile_image }}
+                 {% else %}
+                    /static/default_profile.png
+                 {% endif %}">
+
+        <textarea name="content" id="comment-input"
+                  placeholder="댓글을 입력하세요..." required
+                  oninput="autoResize(this)"></textarea>
+
+        <button class="comment-submit-btn-modern">댓글 작성</button>
+    </form>
+    {% endif %}
+</div>
+
+
+<!-- =============== CSS =============== -->
+<style>
+    .post-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .post-title {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #1b4e8a;
+    }
+    .post-meta-box {
+        margin-bottom: 20px;
+        color: #6c757d;
+    }
+
+    /* media */
+    .media-box { margin: 20px 0; }
+    .post-image, .post-video {
+        width: 100%;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    /* 좋아요 */
+    .like-box {
+        display: flex; gap: 20px; align-items: center;
+        margin-bottom: 15px;
+    }
+    .like-btn {
+        padding: 8px 18px; border-radius: 8px;
+        border: none; cursor: pointer;
+        background: #e9ecef;
+    }
+    .like-btn.liked { background:#ff6b6b; color:white; }
+
+    .post-content-box {
+        background:white;
+        padding:25px; border-radius:12px;
+        box-shadow:0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .divider { margin:40px 0; border-top:1px solid #ddd; }
+
+    /* 댓글 */
+    .comment-title { font-size:1.4rem; margin-bottom:15px; }
+
+    .comment-box {
+        background:white; border:1px solid #ddd;
+        padding:15px 18px; border-radius:12px; margin-bottom:15px;
+        box-shadow:0 2px 7px rgba(0,0,0,0.05);
+    }
+
+    .comment-header {
+        display:flex; justify-content:space-between; align-items:center;
+        margin-bottom:10px;
+    }
+
+    /* 프로필 이미지 */
+    .comment-profile {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #ddd;
+    }
+
+    .left { display:flex; align-items:center; gap:8px; }
+
+    .comment-user { font-weight:600; }
+    .comment-date { font-size:0.85rem; color:#888; }
+
+    .comment-actions-top a,
+    .text-delete-btn {
+        font-size:0.85rem; color:#3A6EA5;
+        background:none; border:none; cursor:pointer;
+        font-weight:600; padding:0; margin-left:8px;
+    }
+    .text-delete-btn { color:#e11d48; }
+    .text-delete-btn:hover,
+    .comment-actions-top a:hover {
+        text-decoration:underline;
+    }
+
+    .comment-body {
+        background:#f8fafc;
+        padding:12px 14px;
+        border-radius:10px;
+        border:1px solid #dbe0e6;
+        font-size:1rem;
+        color:#333;
+    }
+
+    /* 댓글 입력창 */
+    .comment-form-modern {
+        display:flex; gap:12px; align-items:flex-start;
+        background:white; padding:16px;
+        border:1px solid #ddd; border-radius:14px;
+        box-shadow:0 3px 10px rgba(0,0,0,0.08);
+        margin-top:25px;
+    }
+
+    #comment-input {
+        flex:1; min-height:48px; max-height:200px;
+        padding:12px; border-radius:12px; resize:none;
+        border:1px solid #ccc; font-size:15px;
+    }
+    #comment-input:focus {
+        border-color:#3A6EA5;
+        outline:none;
+        background:white;
+        box-shadow:0 0 0 3px rgba(58,110,165,0.15);
+    }
+    .comment-submit-btn-modern {
+        padding:12px 18px; background:#3A6EA5;
+        border:none; color:white; font-weight:bold;
+        border-radius:10px; cursor:pointer;
+    }
+    .comment-submit-btn-modern:hover {
+        background:#2F5A87;
+    }
+</style>
+
+<script>
+function autoResize(el) {
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+}
+</script>
+
+{% endblock %}

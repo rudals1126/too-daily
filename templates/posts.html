@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}게시판{% endblock %}
+
+{% block content %}
+<h1 class="page-title"> 게시판</h1>
+
+<!-- 검색 + 정렬 -->
+<form method="get" action="/posts" style="margin-bottom:20px; display:flex; gap:10px;">
+    <input type="text" name="q" placeholder="검색어 입력" value="{{ q }}" class="form-input" style="flex:1;">
+    
+    <select name="sort" class="form-input" style="width:150px;">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>최신순</option>
+        <option value="likes" {% if sort == 'likes' %}selected{% endif %}>좋아요순</option>
+        <option value="comments" {% if sort == 'comments' %}selected{% endif %}>댓글순</option>
+        <option value="followers" {% if sort == 'followers' %}selected{% endif %}>팔로워순</option>
+    </select>
+
+    <button class="btn btn-primary" style="padding: 10px 20px;">검색</button>
+</form>
+
+{% if current_user %}
+<a href="/posts/create" class="btn btn-primary" style="margin-bottom:20px; display:inline-block;">
+     글쓰기
+</a>
+{% endif %}
+
+<ul class="post-list">
+
+    {% for item in posts %}
+        {# ----------------------------------------- #}
+        {#  🔥 item 구조 자동 판별                 #}
+        {#  1) PostModel만 들어온 경우            #}
+        {#  2) (PostModel, likes) 들어온 경우     #}
+        {#  3) (PostModel, likes, comments) 경우  #}
+        {# ----------------------------------------- #}
+
+        {% if item.__class__.__name__ == 'PostModel' %}
+            {% set post = item %}
+            {% set likes = post.likes | length %}
+            {% set comments = post.comments | length %}
+
+        {% elif item|length == 2 %}
+            {% set post = item[0] %}
+            {% set likes = item[1] %}
+            {% set comments = 0 %}
+
+        {% elif item|length == 3 %}
+            {% set post = item[0] %}
+            {% set likes = item[1] %}
+            {% set comments = item[2] %}
+
+        {% else %}
+            {% set post = None %}
+        {% endif %}
+
+        {% if post %}
+        <li class="post-item">
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+
+                <div class="post-title">
+                    <a href="/posts/{{ post.id }}">{{ post.title }}</a>
+
+                    <span style="color:#e03131; font-weight:bold;">❤️ {{ likes }}</span>
+                    <span style="color:#1c7ed6; font-weight:bold;">💬 {{ comments }}</span>
+                </div>
+
+                {% if current_user and current_user.id == post.owner_id %}
+                <div style="display:flex; gap:6px;">
+                    <a href="/posts/{{ post.id }}/edit" class="btn btn-secondary">수정</a>
+
+                    <form method="post" action="/posts/{{ post.id }}/delete"
+                          onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                        <button class="btn btn-danger">삭제</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="post-meta">
+                <span>작성자: {{ post.owner.username }}</span>
+                <span>{{ post.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+            </div>
+        </li>
+        {% endif %}
+
+    {% endfor %}
+</ul>
+
+<!-- 🔥 여기에 CSS 넣어야 함 -->
+<style>
+    .form-input {
+        padding: 10px 14px;
+        border: 2px solid #4c6ef5;
+        border-radius: 25px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .form-input:focus {
+        border-color: #3b5bdb;
+        box-shadow: 0 0 6px rgba(76,110,245,0.4);
+    }
+</style>
+
+{% endblock %}

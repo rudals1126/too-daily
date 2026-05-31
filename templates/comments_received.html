@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}받은 댓글 | TooDaily{% endblock %}
+
+{% block content %}
+
+<h2 style="margin-top:20px; font-size:1.7rem; color:#2d3c66;">💬 내가 받은 댓글</h2>
+
+{% if comments %}
+    {% for comment, user, post in comments %}
+    <a href="/profile/{{ user.id }}" style="text-decoration:none; color:inherit;">
+        <div style="
+            display:flex; align-items:flex-start; gap:15px;
+            background:white; padding:15px; border-radius:12px;
+            margin-top:12px; box-shadow:var(--shadow-soft);
+            transition:0.25s;">
+            
+            <img src="/static/uploads/profile/{{ user.profile_image }}"
+                onerror="this.src='/static/default_profile.png'"
+                style="width:55px; height:55px; border-radius:50%;">
+
+
+            <div>
+                <strong>{{ user.username }}</strong> 님이 댓글을 남겼습니다.<br>
+                <small style="color:#666;">게시글: {{ post.title }}</small><br>
+                <p style="margin:6px 0; white-space:pre-line;">{{ comment.content }}</p>
+                <small style="color:#888;">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+{% else %}
+    <p style="margin-top:20px; color:#777;">아직 댓글이 없습니다.</p>
+{% endif %}
+
+{% endblock %}

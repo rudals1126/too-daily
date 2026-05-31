@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}내 피드{% endblock %}
+
+{% block content %}
+<h1 class="page-title">내가 팔로우한 사람들의 게시글</h1>
+
+{% if posts %}
+    {% for post in posts %}
+        <div class="post-card">
+            <h2>{{ post.title }}</h2>
+            <p>{{ post.content }}</p>
+            <small>작성자: {{ post.owner_id }}</small>
+        </div>
+        <hr>
+    {% endfor %}
+{% else %}
+    <p>아직 팔로우한 사용자의 글이 없습니다.</p>
+{% endif %}
+
+{% endblock %}

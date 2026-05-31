@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}아이디 찾기{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+    <h2 class="form-title">아이디 찾기</h2>
+
+    {% if error %}
+        <div class="form-error">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+        <div class="form-success"><strong>{{ result }}</strong></div>
+    {% endif %}
+
+    <form method="post" action="/find-id" class="form">
+        <label>이메일</label>
+        <input type="email" name="email" required>
+
+        <button class="btn btn-primary full">아이디 조회</button>
+    </form>
+</div>
+
+{% endblock %}

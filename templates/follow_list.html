@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h2 class="page-title">{{ title }}</h2>
+
+<div style="max-width:500px; margin:auto; margin-top:20px;">
+
+    {% if users %}
+        {% for user in users %}
+            <div class="user-card"
+                 style="display:flex; align-items:center; padding:12px; 
+                        background:white; border-radius:12px; margin-bottom:12px;
+                        box-shadow:0 2px 8px rgba(0,0,0,0.05);">
+
+                <!-- 프로필 이미지 -->
+                {% if user.profile_image %}
+                    <img src="/static/uploads/profile/{{ user.profile_image }}"
+                         style="width:55px; height:55px; border-radius:50%; object-fit:cover;">
+                {% else %}
+                    <div style="width:55px; height:55px; border-radius:50%;
+                                background:#ddd; display:flex; align-items:center;
+                                justify-content:center; font-size:24px;">👤</div>
+                {% endif %}
+
+                <!-- 이름/아이디 -->
+                <div style="margin-left:15px;">
+                    <a href="/profile/{{ user.id }}" 
+                       style="font-size:17px; font-weight:600; color:#222; text-decoration:none;">
+                        {{ user.username }}
+                    </a>
+                    {% if user.name %}
+                        <p style="margin:0; color:#666; font-size:14px;">{{ user.name }}</p>
+                    {% endif %}
+                </div>
+
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="text-align:center; color:#666; margin-top:30px;">아직 목록이 없습니다.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

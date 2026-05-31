@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}댓글 수정{% endblock %}
+
+{% block content %}
+
+<div class="comment-edit-container">
+
+    <h2 class="edit-title">댓글 수정</h2>
+
+    <form action="/comments/{{ comment.id }}/edit" method="post" class="edit-form">
+
+        <label class="edit-label">댓글 내용</label>
+
+        <textarea name="content" required class="edit-textarea">{{ comment.content }}</textarea>
+
+        <div class="edit-btn-box">
+            <button class="btn-save">수정 완료</button>
+            <a href="/posts/{{ comment.post_id }}" class="btn-cancel">취소</a>
+        </div>
+    </form>
+
+</div>
+
+<style>
+/* 전체 영역 배치 */
+.comment-edit-container {
+    max-width: 560px;
+    margin: 50px auto;
+    background: white;
+    border-radius: 14px;
+    padding: 28px 30px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border: 1px solid var(--color-border);
+}
+
+/* 타이틀 */
+.edit-title {
+    text-align: center;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    margin-bottom: 25px;
+}
+
+/* 라벨 */
+.edit-label {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+    color: #334155;
+}
+
+/* 텍스트박스 */
+.edit-textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 14px;
+    font-size: 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background: #f8fafc;
+    resize: vertical;
+}
+
+.edit-textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(58,110,165,0.15);
+}
+
+/* 버튼 박스 */
+.edit-btn-box {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+/* 수정 버튼 */
+.btn-save {
+    flex: 1;
+    padding: 12px 0;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.btn-save:hover {
+    background: var(--color-primary-hover);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+/* 취소 버튼 */
+.btn-cancel {
+    flex: 1;
+    padding: 12px 0;
+    background: #e5e7eb;
+    color: #1e293b;
+    text-align: center;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: block;
+    transition: 0.25s;
+}
+
+.btn-cancel:hover {
+    background: #d1d5db;
+}
+</style>
+
+{% endblock %}

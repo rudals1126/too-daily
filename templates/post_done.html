@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+<!-- base.html 레이아웃을 상속하여 공통 네비게이션 / 스타일 적용 -->
+
+{% block title %}작성 완료{% endblock %}
+<!-- 브라우저 탭 제목을 '작성 완료'로 설정 -->
+
+{% block content %}
+<!-- base.html의 content 영역에 들어갈 실제 내용 시작 -->
+
+<div class="form-card" style="text-align:center;">
+    <!-- 카드 형태의 중앙 정렬된 컨테이너 -->
+    <!-- 게시글 작성 성공 메시지를 보여주는 영역 -->
+
+    <h2 class="form-title">
+        게시글이 성공적으로 등록되었습니다!
+    </h2>
+    <!-- 성공 메시지 제목 -->
+
+    <p style="margin-top:20px;">
+        제목: 
+        <strong>{{ post.title }}</strong>
+        <!-- 서버에서 넘긴 post 객체의 제목 표시 -->
+    </p>
+
+    <div style="margin-top:30px;">
+        <!-- 버튼 영역 -->
+
+        <a href="/posts" class="btn btn-primary">
+            게시글 목록으로
+        </a>
+        <!-- 게시글 리스트 페이지로 이동 -->
+
+        <a href="/posts/{{ post.id }}" class="btn btn-secondary">
+            작성한 글 보기
+        </a>
+        <!-- 방금 작성한 게시글 상세보기로 이동 -->
+
+    </div>
+</div>
+
+{% endblock %}
+<!-- content 블록 종료 -->

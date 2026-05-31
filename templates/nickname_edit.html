@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}닉네임 변경{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h2 class="form-title">닉네임 변경</h2>
+
+    {% if error %}
+        <div class="form-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/mypage/nickname-edit" class="form">
+        <label>새 닉네임</label>
+        <input type="text" name="nickname" value="{{ current_user.nickname }}" required>
+
+        <button class="btn btn-primary full">변경하기</button>
+    </form>
+</div>
+{% endblock %}

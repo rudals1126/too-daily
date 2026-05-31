@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}게시글 수정{% endblock %}
+
+{% block content %}
+
+<div class="form-card" style="max-width:650px; margin:40px auto;">
+    <h2 class="form-title">✏️ 게시글 수정</h2>
+
+    <!-- 게시글 수정 폼 -->
+    <form action="/posts/{{ post.id }}/edit" method="post" class="form">
+
+        <label class="form-label">제목</label>
+        <input type="text" name="title" value="{{ post.title }}" required class="input-box">
+
+        <label class="form-label">내용</label>
+        <textarea name="content" rows="8" required class="textarea-box">{{ post.content }}</textarea>
+
+        <button class="btn btn-primary full" style="margin-top:15px;">
+            수정 완료
+        </button>
+    </form>
+
+
+    <!-- -------------------------- -->
+    <!-- 첨부된 이미지 / 영상 영역 -->
+    <!-- -------------------------- -->
+    <h3 style="margin-top:35px; color:#1b4e8a;">📎 첨부된 이미지 / 영상</h3>
+
+    <div class="media-preview">
+        {% if medias|length == 0 %}
+            <p style="color:#888;">첨부된 파일이 없습니다.</p>
+        {% else %}
+            {% for m in medias %}
+            <div class="media-item">
+
+                <!-- 삭제 버튼 -->
+                <form action="/posts/{{ post.id }}/media/{{ m.id }}/delete" method="post" class="delete-form">
+                    <button class="delete-btn">×</button>
+                </form>
+
+                {% if m.media_type == "image" %}
+                    <img src="/{{ m.file_path }}" class="media-img">
+
+                {% elif m.media_type == "video" %}
+                    <video src="/{{ m.file_path }}" controls class="media-video"></video>
+
+                {% endif %}
+
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+
+    <div style="text-align:center; margin-top:25px;">
+        <a href="/posts/{{ post.id }}" class="btn btn-secondary">← 게시글로 돌아가기</a>
+    </div>
+</div>
+
+
+<!-- ============================= -->
+<!-- CSS (삭제 버튼 포함) -->
+<!-- ============================= -->
+<style>
+    .media-preview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .media-item {
+        border: 1px solid #d9e4f1;
+        padding: 8px;
+        border-radius: 10px;
+        background: #f8fbff;
+        position: relative;
+    }
+
+    /* ❌ 삭제 버튼 스타일 */
+    .delete-form {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+    }
+
+    .delete-btn {
+        background: #ff4d4d;
+        border: none;
+        color: white;
+        font-size: 16px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .delete-btn:hover {
+        background: #e60000;
+    }
+
+    .media-img {
+        width: 160px;
+        border-radius: 8px;
+    }
+
+    .media-video {
+        width: 220px;
+        border-radius: 8px;
+    }
+
+    .form-label {
+        font-weight: bold;
+        margin-top: 12px;
+        display: block;
+    }
+</style>
+
+{% endblock %}

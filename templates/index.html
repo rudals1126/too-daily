@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+<!-- base.html 레이아웃을 상속하여 공통 네비게이션 / CSS / 구조 적용 -->
+
+{% block title %}홈{% endblock %}
+<!-- 페이지 제목 설정 (브라우저 탭 제목) -->
+
+{% block content %}
+<!-- base.html 의 content 블록 안에 들어갈 내용 시작 -->
+
+<div class="card" style="text-align:center; padding:40px;">
+    <!-- 중앙 정렬된 카드 형태 컨테이너 + 넉넉한 패딩 -->
+
+    <h1 class="page-title">환영합니다!</h1>
+    <!-- 홈 화면 메인 타이틀 -->
+
+    {% if current_user %}
+        <!-- 로그인되어 있는 경우에만 실행 -->
+
+        <p style="margin-top:10px;">
+            {{ current_user.username }}님, 로그인 상태입니다.
+        </p>
+        <!-- 로그인된 사용자 이름 출력 -->
+
+        <div style="margin-top: 20px;">
+            <a class="btn btn-primary" href="/posts">게시판으로 이동</a>
+            <!-- 게시판 목록 페이지로 이동 -->
+
+            <a class="btn btn-primary" href="/logout">로그아웃</a>
+            <!-- 로그아웃 처리 -->
+        </div>
+
+    {% else %}
+        <!-- 로그인되지 않은 경우에 실행 -->
+
+        <div style="margin-top: 20px;">
+            <a class="btn btn-primary" href="/user/login">로그인</a>
+            <!-- 로그인 페이지로 이동 -->
+
+            <a class="btn btn-primary" href="/register">회원가입</a>
+            <!-- 회원가입 페이지로 이동 -->
+        </div>
+
+    {% endif %}
+    <!-- 로그인 여부에 따른 분기 끝 -->
+
+</div>
+
+{% endblock %}
+<!-- content 블록 종료 -->

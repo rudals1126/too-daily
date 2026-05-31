@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+{% block title %}채팅{% endblock %}
+
+{% block content %}
+
+<style>
+.chat-container {
+    display:flex; height:600px; border:1px solid #ddd; border-radius:10px; overflow:hidden;
+}
+.chat-list { width:25%; overflow-y:auto; background:#f6f6f6; border-right:1px solid #ddd; padding:10px; }
+.chat-room { width:75%; display:flex; flex-direction:column; }
+
+.chat-item { padding:10px; border-radius:8px; display:flex; gap:10px; cursor:pointer; }
+.chat-item:hover { background:#eee; }
+.chat-item.active { background:#dce6ff; }
+
+.chat-profile {
+    width:45px; height:45px; border-radius:50%; object-fit:cover; background:#ddd;
+}
+.unread { color:red; font-size:11px; }
+
+#chat-box { flex:1; padding:15px; overflow-y:auto; background:white; }
+.msg-row { margin-bottom:12px; }
+.msg-me { text-align:right; }
+.bubble { display:inline-block; padding:10px 14px; border-radius:10px; max-width:65%; }
+.msg-me .bubble { background:#4c6ef5; color:white; }
+.msg-other .bubble { background:#e9ecef; color:black; }
+
+.msg-time { font-size:11px; color:#888; margin-top:3px; }
+.read-mark { color:#4c6ef5; font-size:11px; margin-left:3px; }
+
+.chat-input {
+    padding:10px; display:flex; gap:10px; border-top:1px solid #ddd;
+    background:white;
+}
+#msg-input {
+    flex:1;
+    padding:10px 14px;
+    border-radius:20px;
+    border:1px solid #ccc;
+    outline:none;
+}
+.file-btn, .send-btn {
+    padding:10px 16px;
+    border-radius:20px;
+    background:#4c6ef5;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+.file-btn {
+    background:#555;
+}
+</style>
+
+<div class="chat-container">
+
+    <!-- LEFT: 채팅 목록 -->
+    <div class="chat-list" id="left-list">
+
+{% for item in chat_list %}
+
+    {% if item.user and item.user.id %}
+        <a id="chat-item-{{ item.user.id }}" 
+           href="/chat/{{ item.user.id }}" 
+           style="text-decoration:none; color:black;">
+    {% else %}
+        <a href="javascript:void(0);" 
+           onclick="alert('상대방 정보가 없어 채팅을 열 수 없습니다.');"
+           style="text-decoration:none; color:black;">
+    {% endif %}
+
+        <div class="chat-item 
+            {% if item.user and item.user.id == target_user.id %}active{% endif %}">
+            
+            {% if item.user and item.user.profile_image %}
+                <img src="/static/uploads/profile/{{ item.user.profile_image }}" class="chat-profile">
+            {% else %}
+                <div class="chat-profile" style="display:flex; justify-content:center; align-items:center;">👤</div>
+            {% endif %}
+
+            <div style="flex:1;">
+                <div style="font-weight:700;">
+
+                    {{ item.user.username if item.user else "알 수 없음" }}
+
+                    {% if item.user and item.unread > 0 %}
+                        <span class="unread" id="unread-{{ item.user.id }}">{{ item.unread }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="preview"
+                     id="preview-{{ item.user.id if item.user else 'none' }}"
+                     style="font-size:13px; color:#444;">
+                    {{ item.last_message }}
+                </div>
+
+            </div>
+        </div>
+
+    </a>
+
+{% endfor %}
+
+</div>
+
+    <!-- RIGHT: 채팅방 -->
+    <div class="chat-room">
+
+        <div class="chat-header" style="padding:10px; border-bottom:1px solid #ddd;">
+            {{ target_user.username }} 님과의 채팅
+        </div>
+
+        <div id="chat-box">
+            {% for msg in messages %}
+                {% set mine = (msg.sender_id == current_user.id) %}
+                <div class="msg-row {{ 'msg-me' if mine else 'msg-other' }}">
+                    <div class="bubble">
+                        {% if msg.msg_type == 'image' %}
+                            <img src="{{ msg.file_path }}" style="max-width:200px;border-radius:6px;">
+                        {% elif msg.msg_type == 'video' %}
+                            <video src="{{ msg.file_path }}" controls style="max-width:250px;border-radius:6px;"></video>
+                        {% elif msg.msg_type == 'file' %}
+                            <a href="{{ msg.file_path }}" download style="color:blue;">파일 다운로드</a>
+                        {% else %}
+                            {{ msg.content }}
+                        {% endif %}
+                    </div>
+                    <div class="msg-time">
+                        {{ msg.created_at.strftime('%H:%M') }}
+                        {% if mine and msg.is_read %}
+                            <span class="read-mark">✔</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="chat-input">
+            <input id="msg-input" type="text" placeholder="메시지 입력">
+
+            <input id="file-input" type="file" hidden onchange="sendFile()">
+
+            <button class="file-btn" onclick="document.querySelector('#file-input').click()">📎</button>
+            <button class="send-btn" onclick="sendMsg()">전송</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+/* -------------------------
+   스크롤 맨 아래로 이동
+------------------------- */
+function scrollToBottom() {
+    const box = document.getElementById("chat-box");
+    setTimeout(() => {
+        box.scrollTop = box.scrollHeight;
+    }, 50);
+}
+
+document.addEventListener("DOMContentLoaded", scrollToBottom);
+
+
+/* -------------------------
+   엔터로 메시지 전송
+------------------------- */
+document.getElementById("msg-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMsg();
+    }
+});
+
+
+/* -------------------------
+   WebSocket
+------------------------- */
+const roomId = "{{ room_id }}";
+const userId = Number("{{ current_user.id }}");
+const targetId = Number("{{ target_user.id }}");
+
+let ws = new WebSocket(`ws://${location.host}/ws/chat/${roomId}/${userId}`);
+
+ws.onopen = () => {
+    ws.send(JSON.stringify({ type: "read" }));
+};
+
+ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+
+    if (msg.type === "read") {
+        markAllRead();
+        updateLeftListRead(targetId);
+        return;
+    }
+
+    appendMessage(msg);
+    updateLeftList(msg);
+};
+
+
+/* -------------------------
+   메시지 추가
+------------------------- */
+function appendMessage(msg) {
+    const box = document.getElementById("chat-box");
+
+    let html = `
+        <div class="msg-row ${msg.sender == userId ? "msg-me" : "msg-other"}">
+            <div class="bubble">
+    `;
+
+    if (msg.msg_type === "image")
+        html += `<img src="${msg.file_path}" style="max-width:200px;border-radius:6px;">`;
+    else if (msg.msg_type === "video")
+        html += `<video src="${msg.file_path}" controls style="max-width:250px;"></video>`;
+    else if (msg.msg_type === "file")
+        html += `<a href="${msg.file_path}" download>파일 다운로드</a>`;
+    else
+        html += msg.content;
+
+    html += `
+            </div>
+            <div class="msg-time">${msg.created_at.substring(11,16)}</div>
+        </div>
+    `;
+
+    box.innerHTML += html;
+    scrollToBottom();
+}
+
+
+/* -------------------------
+   텍스트 메시지 전송
+------------------------- */
+function sendMsg() {
+    const input = document.getElementById("msg-input");
+    let txt = input.value.trim();
+    if (!txt) return;
+
+    ws.send(JSON.stringify({
+        type: "message",
+        content: txt,
+        receiver_id: targetId,
+        msg_type: "text"
+    }));
+
+    input.value = "";
+    scrollToBottom();
+}
+
+
+/* -------------------------
+   파일 전송
+------------------------- */
+function sendFile() {
+    const file = document.getElementById("file-input").files[0];
+    if (!file) return;
+
+    const fd = new FormData();
+    fd.append("file", file);
+
+    fetch(`/upload/chatfile/${roomId}`, { method: "POST", body: fd })
+        .then(r => r.json())
+        .then(data => {
+            ws.send(JSON.stringify({
+                type: "message",
+                receiver_id: targetId,
+                msg_type: data.msg_type,
+                file_path: data.file_path,
+                content: ""
+            }));
+        });
+}
+
+
+/* -------------------------
+   읽음 표시
+------------------------- */
+function markAllRead() {
+    const times = document.querySelectorAll(".msg-me .msg-time");
+    times.forEach(t => {
+        if (!t.querySelector(".read-mark")) {
+            t.innerHTML += `<span class="read-mark">✔</span>`;
+        }
+    });
+}
+
+
+/* -------------------------
+   왼쪽 목록 읽음 제거
+------------------------- */
+function updateLeftListRead(id) {
+    const unread = document.querySelector(`#unread-${id}`);
+    if (unread) unread.remove();
+}
+
+
+/* -------------------------
+   왼쪽 목록 실시간 갱신
+------------------------- */
+function updateLeftList(msg) {
+    const preview = document.querySelector(`#preview-${msg.sender}`);
+    if (preview)
+        preview.innerText = msg.content || "[파일 메시지]";
+
+    const unread = document.querySelector(`#unread-${msg.sender}`);
+
+    if (msg.sender !== userId && unread) {
+        unread.innerText = Number(unread.innerText) + 1;
+    }
+}
+</script>
+
+{% endblock %}

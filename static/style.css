@@ -1,0 +1,447 @@
+/* ---------------------------------
+ * GLOBAL COLOR PALETTE
+ * --------------------------------- */
+:root {
+    --color-primary: #3A6EA5;
+    --color-primary-hover: #2F5A87;
+    --color-bg: #F5F7FA;
+    --color-white: #FFFFFF;
+    --color-text: #1E293B;
+    --color-text-light: #64748B;
+    --color-border: #D6DEE6;
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --radius: 10px;
+    --font: 'Inter', 'Noto Sans KR', sans-serif;
+}
+
+/* ---------------------------------
+ * RESET + BASE
+ * --------------------------------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--color-bg);
+    font-family: var(--font);
+    color: var(--color-text);
+    line-height: 1.7;
+}
+
+/* ---------------------------------
+ * NAVBAR
+ * --------------------------------- */
+.navbar {
+    background: var(--color-white);
+    border-bottom: 1px solid var(--color-border);
+    padding: 14px 24px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 24px;
+}
+
+.navbar-content {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo a {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.nav-links a {
+    margin-left: 18px;
+    text-decoration: none;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.nav-links a:hover {
+    color: var(--color-primary);
+}
+
+/* ---------------------------------
+ * MAIN LAYOUT
+ * --------------------------------- */
+.main-container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 0 20px;
+}
+
+/* ---------------------------------
+ * BUTTONS
+ * --------------------------------- */
+.btn {
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+}
+
+.btn-primary {
+    background: var(--color-primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--color-primary-hover);
+    box-shadow: var(--shadow-soft);
+}
+
+.btn-secondary {
+    background: white;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover {
+    border-color: var(--color-primary);
+    background: #F0F4FA;
+}
+
+.btn-danger {
+    background: #D9534F;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #C64541;
+}
+
+/* ---------------------------------
+ * FORM CARD
+ * --------------------------------- */
+.form-card {
+    max-width: 500px;
+    margin: 40px auto;
+    background: var(--color-white);
+    padding: 30px;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-soft);
+}
+
+.form-title {
+    text-align: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin-bottom: 18px;
+}
+
+.form-card label {
+    font-weight: 600;
+    margin-top: 14px;
+    display: block;
+}
+
+.form-card input,
+.form-card textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: #F8FAFC;
+    margin-top: 6px;
+    font-size: 1rem;
+}
+
+.form-card input:focus,
+.form-card textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(58, 110, 165, 0.2);
+}
+
+/* ---------------------------------
+ * POSTS LIST
+ * --------------------------------- */
+.post-item,
+.post-card {
+    background: white;
+    border: 1px solid var(--color-border);
+    padding: 20px;
+    border-radius: var(--radius);
+    margin-bottom: 15px;
+    transition: 0.25s;
+}
+
+.post-item:hover,
+.post-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 6px 16px rgba(58, 110, 165, 0.15);
+}
+
+.post-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.post-title a {
+    text-decoration: none;
+    color: var(--color-text);
+}
+
+.post-title a:hover {
+    color: var(--color-primary);
+}
+
+.post-meta {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-light);
+    display: flex;
+    justify-content: space-between;
+}
+
+/* ---------------------------------
+ * DETAIL PAGE
+ * --------------------------------- */
+.detail-card {
+    background: white;
+    padding: 32px;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-soft);
+}
+
+.detail-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+}
+
+.detail-content {
+    margin-top: 20px;
+    line-height: 1.8;
+    font-size: 1.05rem;
+}
+
+.detail-actions {
+    margin-top: 25px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* ---------------------------------
+ * COMMENT
+ * --------------------------------- */
+.comment-item {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    padding: 18px;
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-soft);
+}
+
+.comment-write-box {
+    background: #F9FBFF;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 20px;
+    margin-bottom: 25px;
+}
+
+.comment-textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    resize: none;
+    background: white;
+}
+
+.comment-submit-btn {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background: var(--color-primary);
+    color: white;
+    border-radius: var(--radius);
+    cursor: pointer;
+    border: none;
+}
+
+/* ---------------------------------
+ * DASHBOARD (마이페이지 박스)
+ * --------------------------------- */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.dashboard-card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    border-left: 4px solid #2d66d9;
+    transition: 0.2s ease;
+}
+
+/* ---------------------------------
+ * CHAT BUTTON
+ * --------------------------------- */
+.chat-btn {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #2d66d9;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s ease;
+    margin-top: 10px;
+}
+
+.chat-btn:hover {
+    background: #204a9d;
+}
+
+/* ---------------------------------
+ * QUICK ACTIONS
+ * --------------------------------- */
+.quick-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 14px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+}
+
+.qa-item {
+    flex: 1;
+    min-width: 110px;
+    max-width: 150px;
+    background: white;
+    border: 1px solid var(--color-border);
+    padding: 14px 0;
+    border-radius: 14px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-soft);
+    transition: 0.2s;
+}
+
+.qa-item span {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.9rem;
+}
+
+.qa-item:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 6px 16px rgba(58, 110, 165, 0.15);
+    transform: translateY(-2px);
+}
+
+/* ---------------------------------
+ * CHAT INPUT (카카오톡 스타일)
+ * --------------------------------- */
+.chat-input {
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    border-top: 1px solid #ddd;
+    background: #fafafa;
+}
+
+#msg-input {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 15px;
+    background: white;
+}
+
+#msg-input:focus {
+    border-color: #4c6ef5;
+}
+
+.send-btn {
+    padding: 10px 16px;
+    background: #4c6ef5;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.send-btn:hover {
+    background: #3f5ae0;
+}
+
+.file-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid #ccc;
+    background: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.file-btn:hover {
+    background: #f0f0f0;
+}
+
+/* ---------------------------------
+ * RESPONSIVE: MOBILE
+ * --------------------------------- */
+@media (max-width: 768px) {
+
+    .navbar-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .main-container {
+        padding: 0 12px;
+    }
+
+    .post-item,
+    .post-card,
+    .detail-card,
+    .form-card {
+        padding: 18px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-box {
+        flex-direction: column;
+        width: 100% !important;
+        gap: 10px;
+    }
+
+    .search-box input,
+    .search-box button {
+        width: 100%;
+    }
+}
+

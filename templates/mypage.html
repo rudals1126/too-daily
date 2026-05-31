@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}마이페이지{% endblock %}
+
+{% block content %}
+
+<h1 class="page-title">마이페이지</h1>
+
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+
+    <h2 class="form-title" style="margin-bottom: 20px;">회원 정보</h2>
+
+    <!-- ============================= -->
+    <!-- ① 프로필 이미지 + 클릭 업로드 -->
+    <!-- ============================= -->
+    <div style="text-align:center; margin-bottom:20px;">
+
+        <img id="profile-img"
+            src="/static/uploads/profile/{{ current_user.profile_image or 'default_profile.png' }}"
+            style="width:120px; height:120px; border-radius:50%; cursor:pointer; margin-bottom:15px;"
+            title=" 클릭하여 프로필 변경 ">
+
+        <form id="profile-upload-form"
+              action="/mypage/profile-image"
+              method="post"
+              enctype="multipart/form-data">
+
+            <input id="file-input" type="file" name="file" style="display:none;">
+        </form>
+    </div>
+
+    
+    <div class="stats-box">
+    <a href="/mypage/followers" style="text-decoration:none; color:inherit;">
+        <div class="stat-item">
+            <strong>{{ follower_count }}</strong>
+            <span>팔로워</span>
+        </div>
+    </a>
+
+    <a href="/mypage/following" style="text-decoration:none; color:inherit;">
+        <div class="stat-item">
+            <strong>{{ following_count }}</strong>
+            <span>팔로잉</span>
+        </div>
+    </a>
+</div>
+
+
+</div>
+
+
+    <script>
+        document.getElementById("profile-img").onclick = function () {
+            document.getElementById("file-input").click();
+        };
+        document.getElementById("file-input").onchange = function () {
+            document.getElementById("profile-upload-form").submit();
+        };
+    </script>
+
+    <!-- ============================= -->
+    <!-- ② 별명 표시 + 수정 버튼 -->
+    <!-- ============================= -->
+    <div style="text-align:center; margin-bottom:20px;">
+        <p>
+            <strong>별명: </strong>
+            <span style="font-size:1.1rem;">
+                {{ current_user.nickname or "별명 없음" }}
+            </span>
+
+            <a href="/mypage/nickname-edit"
+               style="margin-left:6px; font-size:0.9rem; color:#4c6ef5;">
+               [수정]
+            </a>
+        </p>
+    </div>
+
+    <p><strong>이름:</strong> {{ current_user.name }}</p>
+    <p><strong>아이디:</strong> {{ current_user.username }}</p>
+    <p><strong>이메일:</strong> {{ current_user.email }}</p>
+
+    <hr style="margin: 20px 0;">
+
+    <h3 style="margin-bottom: 10px;">활동 정보</h3>
+
+    <p>
+        <strong>내가 작성한 게시글:</strong>
+        <a href="/mypage/posts" style="color: var(--color-primary); font-weight:700;">
+            {{ posts_count }} 개
+        </a>
+    </p>
+
+    <p>
+        <strong>내가 작성한 댓글:</strong>
+        <a href="/mypage/comments" style="color: var(--color-primary); font-weight:700;">
+            {{ comments_count }} 개
+        </a>
+    </p>
+
+    <p>
+        <strong>내가 누른 좋아요:</strong>
+        <a href="/mypage/likes" style="color: var(--color-primary); font-weight:700;">
+            {{ likes_count }} 개
+        </a>
+    </p>
+
+    <!-- ============================= -->
+    <!-- 비밀번호 변경 / 회원탈퇴 -->
+    <!-- ============================= -->
+    <div style="margin-top: 25px; display:flex; gap:10px;">
+        <a href="/change-password" class="btn btn-primary full" style="flex:1; text-align:center;">
+            비밀번호 변경
+        </a>
+
+        <a href="/delete-account" class="btn btn-danger"
+           style="flex:1; text-align:center; background:#e03131;">
+            회원 탈퇴
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
